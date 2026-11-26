@@ -1,0 +1,10 @@
+# Configuração mínima do Supabase CLI (usada por `supabase link` / `supabase db push`
+# e pelo ambiente local `supabase start`).
+project_id = "gestao-mei"
+
+[db]
+major_version = 17
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]

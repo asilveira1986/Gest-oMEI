@@ -1,0 +1,87 @@
+# Gestão MEI
+
+Sistema de gestão para Microempreendedor Individual: **clientes, contas a receber,
+contas a pagar, emissão de NFS-e, termômetro do limite do MEI e agenda fiscal**.
+
+**Stack:** Next.js 15 (App Router, Server Actions) · Supabase (Postgres + Auth + RLS) ·
+Railway (hospedagem) · GitHub Actions (CI/CD) · Focus NFe (emissão de NFS-e Nacional)
+
+---
+
+## 🚀 Subir tudo (primeira vez)
+
+1. Instale as CLIs: `gh`, `supabase` (`npm i -g supabase`) e `railway` (`npm i -g @railway/cli`)
+2. Crie um projeto no [Supabase](https://supabase.com/dashboard), região **São Paulo (sa-east-1)**
+3. Rode `./scripts/setup.sh`: na primeira vez ele cria o `.env.setup`. Preencha e rode de novo.
+
+O script:
+
+| Passo | O que faz |
+|---|---|
+| 1 | `npm ci` + build de validação |
+| 2 | `supabase link` + `supabase db push` (cria tabelas, RLS e funções) |
+| 3 | Cria o repositório privado no GitHub e faz o push |
+| 4 | Cria projeto/serviço no Railway, gera domínio, define variáveis e faz o 1º deploy |
+| 5 | Cadastra secrets no GitHub para deploy automático |
+| 6 | Mostra URLs e o que falta configurar no Supabase Auth |
+
+Depois disso, **todo push na `main`** roda: migrations no Supabase → deploy no Railway.
+PRs e outras branches rodam só o build (CI).
+
+## 💻 Desenvolvimento local
+
+```bash
+cp .env.example .env.local     # preencha com as chaves do Supabase
+npm install
+npm run dev                    # http://localhost:3000
+```
+
+Banco local opcional (Docker): `supabase start`, depois use a URL/anon key que ele imprimir.
+
+Nova migration: `supabase migration new nome_da_mudanca` → edite o SQL → `npm run db:push`
+(ou só faça push na main que o GitHub Actions aplica).
+
+## 🗂️ Estrutura
+
+```
+supabase/migrations/        schema, RLS, funções (criar_empresa, faturamento_mei, receitas_mensais)
+src/middleware.ts           sessão + proteção de rotas
+src/lib/supabase/server.ts  clientes Supabase (usuário e admin)
+src/lib/empresa.ts          usuário + empresa ativa
+src/lib/financeiro-actions  lançar, parcelar, recorrência, baixa, estorno
+src/lib/nfse/focus.ts       adaptador de NFS-e (troque de provedor só aqui)
+src/lib/mei.ts              agenda fiscal (DAS, relatório mensal, DASN-SIMEI)
+src/app/(app)/              Painel, Clientes, Receber, Pagar, Notas
+src/app/api/webhooks/nfse   retorno de status das notas
+scripts/setup.sh            provisionamento GitHub + Supabase + Railway
+.github/workflows/          CI e deploy
+```
+
+## 🔐 Segurança
+
+- Todas as tabelas têm **RLS**: um usuário só acessa empresas em que é membro (`membros`).
+- Papéis previstos: `dono`, `contador`, `operador` (base para o acesso do contador).
+- `SUPABASE_SERVICE_ROLE_KEY` é usada **só** no webhook (servidor). Nunca no navegador.
+
+## 🧾 Emissão de NFS-e
+
+1. Crie uma conta na Focus NFe e cadastre a empresa do MEI com o **certificado digital A1**.
+2. Defina `FOCUS_NFE_TOKEN` e `FOCUS_NFE_AMBIENTE=homologacao` no Railway.
+3. Cadastre o webhook mostrado no final do `setup.sh`.
+4. Na empresa, preencha CNPJ e **código IBGE do município**; na nota, o **código de tributação nacional** do serviço.
+5. Teste em homologação e confira os campos do payload em `src/lib/nfse/focus.ts`
+   com a documentação da Focus antes de trocar para `producao`.
+
+## 📊 Limite do MEI
+
+A tabela `limites_mei` traz os tetos da LC 238/2026 (R$ 81 mil em 2026, R$ 110 mil em 2027,
+R$ 140 mil a partir de 2028). A função `faturamento_mei` calcula o limite proporcional
+no ano de abertura do CNPJ e a faixa de tolerância de 20%.
+
+## 🛣️ Próximos passos sugeridos
+
+- Cobrança Pix/boleto (Asaas, Efí ou Mercado Pago) com baixa automática via webhook
+- Lembretes de vencimento por WhatsApp (Baileys)
+- Orçamento → venda → nota com um clique
+- Convite de contador (papel `contador`) e painel multi-empresa
+- Exportar o relatório mensal de receitas em PDF
