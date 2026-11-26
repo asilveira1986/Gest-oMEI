@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { cadastrar, entrar } from './actions';
 
 export default async function LoginPage({
@@ -21,6 +22,7 @@ export default async function LoginPage({
           <button formAction={entrar}>Entrar</button>
           <button formAction={cadastrar} className="secundario">Criar conta</button>
         </form>
+        <Link href="/esqueci-senha" className="muted">Esqueci minha senha</Link>
       </div>
     </main>
   );

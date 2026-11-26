@@ -16,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/receber">Contas a receber</Link>
         <Link href="/pagar">Contas a pagar</Link>
         <Link href="/notas">Notas fiscais</Link>
+        <Link href="/conta">Minha conta</Link>
         <form action={sair}><button className="pequeno">Sair</button></form>
       </aside>
       <main className="conteudo">{children}</main>

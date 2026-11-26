@@ -57,6 +57,13 @@ scripts/setup.sh            provisionamento GitHub + Supabase + Railway
 .github/workflows/          CI e deploy
 ```
 
+## 🔑 Contas e senhas
+
+- **Esqueci minha senha:** `/esqueci-senha` envia o link; o link abre `/redefinir-senha` via `/auth/callback`.
+  Para funcionar em produção, a **Site URL** e a **Redirect URL** (`<APP_URL>/auth/callback`)
+  precisam estar cadastradas em Supabase > Authentication > URL Configuration.
+- **Trocar senha logado:** `/conta` (exige a senha atual). Mínimo de 8 caracteres (`src/lib/senha.ts`).
+
 ## 🔐 Segurança
 
 - Todas as tabelas têm **RLS**: um usuário só acessa empresas em que é membro (`membros`).
