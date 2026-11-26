@@ -57,6 +57,14 @@ scripts/setup.sh            provisionamento GitHub + Supabase + Railway
 .github/workflows/          CI e deploy
 ```
 
+## 📝 Orçamentos
+
+`/orcamentos`: cria o orçamento (itens, quantidade, desconto, validade, condições) e acompanha
+**rascunho → enviado → aprovado/recusado**. Em orçamento aprovado, **Converter em venda** gera as parcelas
+em contas a receber (a soma bate com o total) e, se marcado, já deixa o rascunho da nota gov.br pronto.
+A conversão é uma função do banco (`converter_orcamento`), numa única transação. O botão
+**Imprimir / salvar PDF** usa o próprio navegador (o selo de status não sai no papel).
+
 ## 🔑 Contas e senhas
 
 - **Esqueci minha senha:** `/esqueci-senha` envia o link; o link abre `/redefinir-senha` via `/auth/callback`.
@@ -100,6 +108,5 @@ no ano de abertura do CNPJ e a faixa de tolerância de 20%.
 
 - Cobrança Pix/boleto (Asaas, Efí ou Mercado Pago) com baixa automática via webhook
 - Lembretes de vencimento por WhatsApp (Baileys)
-- Orçamento → venda → nota com um clique
 - Convite de contador (papel `contador`) e painel multi-empresa
 - Exportar o relatório mensal de receitas em PDF

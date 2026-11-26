@@ -13,6 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="empresa">{empresa.nome}</div>
         <Link href="/">Painel</Link>
         <Link href="/clientes">Clientes</Link>
+        <Link href="/orcamentos">Orçamentos</Link>
         <Link href="/receber">Contas a receber</Link>
         <Link href="/pagar">Contas a pagar</Link>
         <Link href="/notas">Notas fiscais</Link>

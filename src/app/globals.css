@@ -82,3 +82,11 @@ td.num, th.num { text-align: right; }
   .sidebar .empresa, .sidebar form { display: none; }
   .conteudo { padding: 1rem; }
 }
+
+/* Impressão / PDF (orçamento): só o documento */
+@media print {
+  .no-print, .sidebar { display: none !important; }
+  .shell { display: block; }
+  body { background: #fff; }
+  .card { border: none; box-shadow: none; padding: 0; }
+}
