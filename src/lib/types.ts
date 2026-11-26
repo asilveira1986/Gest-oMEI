@@ -33,9 +33,11 @@ export type NotaFiscal = {
   codigo_servico: string | null;
   valor: number;
   numero: string | null;
+  origem: 'focus' | 'govbr';
+  chave_acesso: string | null;
   url_pdf: string | null;
   url_xml: string | null;
   mensagem_erro: string | null;
   created_at: string;
-  cliente: { nome: string } | null;
+  cliente: { nome: string; documento: string | null } | null;
 };

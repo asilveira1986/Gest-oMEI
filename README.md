@@ -72,8 +72,19 @@ scripts/setup.sh            provisionamento GitHub + Supabase + Railway
 
 ## 🧾 Emissão de NFS-e
 
+Há duas formas, escolhidas por nota na tela **Notas fiscais**:
+
+**1. gov.br (Emissor Nacional), sempre disponível, sem certificado e sem provedor.**
+O gov.br não oferece emissão por API para sistemas de terceiros (a API nacional exige credenciamento e
+certificado digital). Por isso o fluxo é assistido: **Preparar nota** (guarda cliente, serviço e valor e mostra
+os dados para copiar) → emitir no [portal](https://www.nfse.gov.br/EmissorNacional) com o login gov.br →
+**Registrar emissão** com a chave de acesso (50 dígitos), a data e, se quiser, o link do PDF.
+O sistema confere se o CNPJ da chave é o da empresa, impede registrar a mesma nota duas vezes e vincula à conta a receber.
+O cancelamento é feito no portal; aqui só se marca a nota como cancelada. Lógica em `src/lib/nfse/govbr.ts`.
+
+**2. Automática (Focus NFe), opcional.**
 1. Crie uma conta na Focus NFe e cadastre a empresa do MEI com o **certificado digital A1**.
-2. Defina `FOCUS_NFE_TOKEN` e `FOCUS_NFE_AMBIENTE=homologacao` no Railway.
+2. Defina `FOCUS_NFE_TOKEN` e `FOCUS_NFE_AMBIENTE=homologacao` no Railway (sem o token, esta opção fica oculta).
 3. Cadastre o webhook mostrado no final do `setup.sh`.
 4. Na empresa, preencha CNPJ e **código IBGE do município**; na nota, o **código de tributação nacional** do serviço.
 5. Teste em homologação e confira os campos do payload em `src/lib/nfse/focus.ts`
