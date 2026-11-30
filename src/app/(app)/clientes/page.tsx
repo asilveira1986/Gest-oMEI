@@ -8,7 +8,7 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
 
   let query = supabase
     .from('clientes')
-    .select('id, nome, tipo_pessoa, documento, email, telefone, contas_receber(valor, valor_pago, pago_em)')
+    .select('id, nome, tipo_pessoa, documento, email, telefone, contas_receber(valor, valor_pago, pago_em), notas:notas_fiscais(id), orcamentos(id)')
     .eq('empresa_id', empresa.id)
     .eq('ativo', true)
     .order('nome');
@@ -53,6 +53,7 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
               const total = (c.contas_receber ?? [])
                 .filter((r: any) => r.pago_em)
                 .reduce((s: number, r: any) => s + Number(r.valor_pago ?? r.valor), 0);
+              const temHistorico = (c.contas_receber?.length ?? 0) + (c.notas?.length ?? 0) + (c.orcamentos?.length ?? 0) > 0;
               return (
                 <tr key={c.id}>
                   <td>{c.nome} <span className="tag ok">{c.tipo_pessoa}</span></td>
@@ -65,6 +66,14 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
                         <input type="hidden" name="id" value={c.id} />
                         <button className="secundario pequeno">Arquivar</button>
                       </form>
+                      {temHistorico ? (
+                        <span
+                          className="tag alerta"
+                          title="Tem contas, notas ou orçamentos. Para excluir, remova antes esses registros (por exemplo, descarte o rascunho da nota)."
+                        >
+                          Com histórico
+                        </span>
+                      ) : (
                       <details className="confirmar">
                         <summary className="botao-perigo">Excluir</summary>
                         <form action={excluirCliente} className="confirmar-caixa">
@@ -73,6 +82,7 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
                           <button className="perigo pequeno">Sim, excluir</button>
                         </form>
                       </details>
+                      )}
                     </div>
                   </td>
                 </tr>
