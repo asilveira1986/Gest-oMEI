@@ -1,9 +1,9 @@
 import { getContext } from '@/lib/empresa';
 import { moeda } from '@/lib/format';
-import { arquivarCliente, salvarCliente } from './actions';
+import { arquivarCliente, excluirCliente, salvarCliente } from './actions';
 
-export default async function ClientesPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
-  const { q } = await searchParams;
+export default async function ClientesPage({ searchParams }: { searchParams: Promise<{ q?: string; erro?: string; msg?: string }> }) {
+  const { q, erro, msg } = await searchParams;
   const { supabase, empresa } = await getContext();
 
   let query = supabase
@@ -19,6 +19,8 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
   return (
     <div className="grid">
       <h1>Clientes</h1>
+      {erro && <div className="aviso">{erro}</div>}
+      {msg && <div className="aviso" style={{ background: 'var(--ok-bg)', color: 'var(--ok)' }}>{msg}</div>}
 
       <div className="card">
         <h2>Novo cliente</h2>
@@ -58,10 +60,20 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
                   <td>{c.email ?? ''}<div className="muted">{c.telefone ?? ''}</div></td>
                   <td className="num">{moeda(total)}</td>
                   <td className="num">
-                    <form action={arquivarCliente}>
-                      <input type="hidden" name="id" value={c.id} />
-                      <button className="secundario pequeno">Arquivar</button>
-                    </form>
+                    <div className="acoes" style={{ justifyContent: 'flex-end' }}>
+                      <form action={arquivarCliente}>
+                        <input type="hidden" name="id" value={c.id} />
+                        <button className="secundario pequeno">Arquivar</button>
+                      </form>
+                      <details className="confirmar">
+                        <summary className="botao-perigo">Excluir</summary>
+                        <form action={excluirCliente} className="confirmar-caixa">
+                          <span>Excluir {c.nome} de vez?</span>
+                          <input type="hidden" name="id" value={c.id} />
+                          <button className="perigo pequeno">Sim, excluir</button>
+                        </form>
+                      </details>
+                    </div>
                   </td>
                 </tr>
               );
