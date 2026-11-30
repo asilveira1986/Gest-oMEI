@@ -2,7 +2,7 @@ import { useId, type ReactNode } from 'react';
 
 export type NomeIcone =
   | 'painel' | 'clientes' | 'orcamentos' | 'notas' | 'receber' | 'pagar' | 'conta'
-  | 'sol' | 'lua' | 'sair' | 'menu' | 'fechar' | 'carteira' | 'relogio';
+  | 'servicos' | 'sol' | 'lua' | 'sair' | 'menu' | 'fechar' | 'carteira' | 'relogio';
 
 const D: Record<NomeIcone, ReactNode> = {
   painel: <><rect x="3" y="3" width="7" height="9" rx="1" /><rect x="14" y="3" width="7" height="5" rx="1" /><rect x="14" y="12" width="7" height="9" rx="1" /><rect x="3" y="16" width="7" height="5" rx="1" /></>,
@@ -12,6 +12,7 @@ const D: Record<NomeIcone, ReactNode> = {
   receber: <><circle cx="12" cy="12" r="10" /><path d="m16 8-8 8" /><path d="M16 16H8V8" /></>,
   pagar: <><circle cx="12" cy="12" r="10" /><path d="m8 16 8-8" /><path d="M8 8h8v8" /></>,
   conta: <><circle cx="12" cy="12" r="10" /><circle cx="12" cy="10" r="3" /><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662" /></>,
+  servicos: <><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" /></>,
   sol: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" /></>,
   lua: <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />,
   sair: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /></>,

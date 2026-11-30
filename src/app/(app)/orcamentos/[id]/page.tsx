@@ -1,3 +1,4 @@
+import { CampoServico } from '@/lib/CampoServico';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getContext } from '@/lib/empresa';
@@ -33,6 +34,10 @@ export default async function OrcamentoPage({
   const subtotal = total(itens, 0);
   const totalGeral = total(itens, o.desconto);
   const podeEditar = editavel(status);
+
+  const { data: servicos } = podeEditar
+    ? await supabase.from('servicos').select('id, nome, descricao, valor_padrao, codigo_servico').eq('empresa_id', empresa.id).eq('ativo', true).order('nome')
+    : { data: null };
 
   const [contas, notas] = status === 'convertido'
     ? await Promise.all([
@@ -115,6 +120,7 @@ export default async function OrcamentoPage({
           <h2>Editar itens</h2>
           <form action={adicionarItem} className="inline">
             <input type="hidden" name="id" value={id} />
+            {servicos?.length ? <label>Serviço cadastrado<CampoServico servicos={servicos} mapa={{ descricao: 'descricao', valor: 'valor' }} /></label> : null}
             <label>Descrição<input name="descricao" required /></label>
             <label>Qtd.<input name="quantidade" inputMode="decimal" defaultValue="1" /></label>
             <label>Valor unit. (R$)<input name="valor" inputMode="decimal" required /></label>

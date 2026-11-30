@@ -1,3 +1,4 @@
+import { CampoServico } from '@/lib/CampoServico';
 import Link from 'next/link';
 import { getContext } from '@/lib/empresa';
 import { data, hojeISO, moeda } from '@/lib/format';
@@ -14,11 +15,12 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
   const { erro } = await searchParams;
   const { supabase, empresa } = await getContext();
 
-  const [orcamentos, clientes] = await Promise.all([
+  const [orcamentos, clientes, servicos] = await Promise.all([
     supabase.from('orcamentos')
       .select('id, numero, titulo, validade, status, desconto, cliente:clientes(nome), itens:orcamento_itens(quantidade, valor_unitario)')
       .eq('empresa_id', empresa.id).order('numero', { ascending: false }).limit(100),
     supabase.from('clientes').select('id, nome').eq('empresa_id', empresa.id).eq('ativo', true).order('nome'),
+    supabase.from('servicos').select('id, nome, descricao, valor_padrao, codigo_servico').eq('empresa_id', empresa.id).eq('ativo', true).order('nome'),
   ]);
   if (orcamentos.error) throw new Error(orcamentos.error.message);
 
@@ -44,10 +46,11 @@ export default async function OrcamentosPage({ searchParams }: { searchParams: P
           </div>
 
           <table>
-            <thead><tr><th>Item</th><th className="num">Qtd.</th><th className="num">Valor unit. (R$)</th></tr></thead>
+            <thead><tr>{servicos.data?.length ? <th>Serviço cadastrado</th> : null}<th>Item</th><th className="num">Qtd.</th><th className="num">Valor unit. (R$)</th></tr></thead>
             <tbody>
               {[1, 2, 3, 4, 5].map((n) => (
                 <tr key={n}>
+                  {servicos.data?.length ? <td><CampoServico servicos={servicos.data} mapa={{ descricao: `descricao_${n}`, valor: `valor_${n}`, codigo: 'codigo_servico' }} /></td> : null}
                   <td><input name={`descricao_${n}`} placeholder={n === 1 ? 'Descrição do item' : 'Outro item (opcional)'} required={n === 1} /></td>
                   <td><input name={`quantidade_${n}`} inputMode="decimal" defaultValue={n === 1 ? '1' : ''} style={{ width: 80, textAlign: 'right' }} /></td>
                   <td><input name={`valor_${n}`} inputMode="decimal" placeholder="0,00" required={n === 1} style={{ width: 130, textAlign: 'right' }} /></td>

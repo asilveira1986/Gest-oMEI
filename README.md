@@ -57,6 +57,13 @@ scripts/setup.sh            provisionamento GitHub + Supabase + Railway
 .github/workflows/          CI e deploy
 ```
 
+## 🧰 Serviços
+
+`/servicos`: catálogo do que você vende (nome, descrição padrão, valor padrão, código de tributação nacional de 6 dígitos).
+Em **orçamentos** e **notas** há o seletor "Serviço cadastrado", que preenche descrição, valor e código
+(o código só entra se o campo estiver vazio). Os dados são **copiados** para o documento: editar, desativar ou
+excluir um serviço nunca altera orçamentos e notas já criados. Desativar tira o serviço das listas sem apagá-lo.
+
 ## 📝 Orçamentos
 
 `/orcamentos`: cria o orçamento (itens, quantidade, desconto, validade, condições) e acompanha

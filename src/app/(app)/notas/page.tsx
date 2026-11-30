@@ -1,3 +1,4 @@
+import { CampoServico } from '@/lib/CampoServico';
 import { getContext } from '@/lib/empresa';
 import { data, moeda } from '@/lib/format';
 import { emissaoConfigurada } from '@/lib/nfse/focus';
@@ -19,12 +20,13 @@ export default async function NotasPage({
   const { erro } = await searchParams;
   const { supabase, empresa } = await getContext();
 
-  const [notas, clientes, contasSemNota] = await Promise.all([
+  const [notas, clientes, contasSemNota, servicos] = await Promise.all([
     supabase.from('notas_fiscais').select('*, cliente:clientes(nome, documento)')
       .eq('empresa_id', empresa.id).order('created_at', { ascending: false }).limit(100),
     supabase.from('clientes').select('id, nome, tipo_pessoa').eq('empresa_id', empresa.id).eq('ativo', true).order('nome'),
     supabase.from('contas_receber').select('id, descricao, valor, cliente:clientes(nome)')
       .eq('empresa_id', empresa.id).is('nota_fiscal_id', null).order('vencimento', { ascending: false }).limit(50),
+    supabase.from('servicos').select('id, nome, descricao, valor_padrao, codigo_servico').eq('empresa_id', empresa.id).eq('ativo', true).order('nome'),
   ]);
   if (notas.error) throw new Error(notas.error.message);
 
@@ -63,6 +65,9 @@ export default async function NotasPage({
               ))}
             </select>
           </label>
+{servicos.data?.length ? (
+          <label>Serviço cadastrado<CampoServico servicos={servicos.data ?? []} mapa={{ descricao: 'descricao', valor: 'valor', codigo: 'codigo_servico' }} /></label>
+          ) : null}
           <label>Descrição do serviço<input name="descricao" required /></label>
           <label>Valor (R$)<input name="valor" required inputMode="decimal" /></label>
           <label>Cód. tributação nacional<input name="codigo_servico" placeholder="ex.: 010701" /></label>
@@ -94,6 +99,9 @@ export default async function NotasPage({
                 ))}
               </select>
             </label>
+{servicos.data?.length ? (
+          <label>Serviço cadastrado<CampoServico servicos={servicos.data ?? []} mapa={{ descricao: 'descricao', valor: 'valor', codigo: 'codigo_servico' }} /></label>
+            ) : null}
             <label>Descrição do serviço<input name="descricao" required /></label>
             <label>Valor (R$)<input name="valor" required inputMode="decimal" /></label>
             <label>Cód. tributação nacional<input name="codigo_servico" placeholder="ex.: 010701" /></label>
