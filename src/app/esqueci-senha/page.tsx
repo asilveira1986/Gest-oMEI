@@ -1,3 +1,5 @@
+import { Marca } from '@/lib/Icones';
+import { TemaBotao } from '@/lib/TemaBotao';
 import Link from 'next/link';
 import { solicitarRecuperacao } from './actions';
 
@@ -9,8 +11,10 @@ export default async function EsqueciSenhaPage({
   const { erro, msg } = await searchParams;
   return (
     <main className="centro">
+      <div className="auth-tema no-print"><TemaBotao /></div>
       <div className="card pilha">
-        <div>
+        <div className="auth-topo">
+          <Marca tamanho={44} />
           <h1>Esqueci minha senha</h1>
           <p className="muted">Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>
         </div>
@@ -20,7 +24,7 @@ export default async function EsqueciSenhaPage({
           <label>E-mail<input name="email" type="email" required autoComplete="email" /></label>
           <button>Enviar link</button>
         </form>
-        <Link href="/login" className="muted">← Voltar ao login</Link>
+        <div className="auth-links"><Link href="/login">← Voltar ao login</Link></div>
       </div>
     </main>
   );

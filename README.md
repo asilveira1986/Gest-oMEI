@@ -65,6 +65,14 @@ em contas a receber (a soma bate com o total) e, se marcado, já deixa o rascunh
 A conversão é uma função do banco (`converter_orcamento`), numa única transação. O botão
 **Imprimir / salvar PDF** usa o próprio navegador (o selo de status não sai no papel).
 
+## 🎨 Aparência
+
+Tema **claro e escuro**: botão no menu lateral (e no canto da tela de login). A escolha fica salva no navegador;
+sem escolha, vale a preferência do sistema. As cores são variáveis CSS em `src/app/globals.css`
+(`:root` e `:root[data-theme='dark']`), então trocar a identidade visual é mexer só ali.
+Menu agrupado (Visão geral · Vendas · Financeiro), com gaveta no celular. Ícones e logo em `src/lib/Icones.tsx`
+(SVG próprio, sem dependência); favicon em `src/app/icon.svg`. A impressão do orçamento sempre sai em tema claro.
+
 ## 🔑 Contas e senhas
 
 - **Esqueci minha senha:** `/esqueci-senha` envia o link; o link abre `/redefinir-senha` via `/auth/callback`.

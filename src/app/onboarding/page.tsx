@@ -1,11 +1,15 @@
+import { Marca } from '@/lib/Icones';
+import { TemaBotao } from '@/lib/TemaBotao';
 import { criarEmpresa } from './actions';
 
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const { erro } = await searchParams;
   return (
     <main className="centro">
+      <div className="auth-tema no-print"><TemaBotao /></div>
       <div className="card pilha">
-        <div>
+        <div className="auth-topo">
+          <Marca tamanho={44} />
           <h1>Dados do seu MEI</h1>
           <p className="muted">Usamos esses dados no controle do limite e na emissão de notas.</p>
         </div>

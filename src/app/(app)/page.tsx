@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getContext } from '@/lib/empresa';
 import { data, hojeISO, moeda, somarMeses } from '@/lib/format';
+import { Icone } from '@/lib/Icones';
 import { agendaFiscal } from '@/lib/mei';
 
 type Termometro = {
@@ -49,7 +50,10 @@ export default async function Painel() {
 
   return (
     <div className="grid">
-      <h1>Painel</h1>
+      <div>
+        <h1 style={{ marginBottom: 0 }}>Painel</h1>
+        <div className="muted">{empresa.nome}</div>
+      </div>
 
       <div className="card">
         <h2>Limite do MEI em {t?.ano}</h2>
@@ -69,10 +73,10 @@ export default async function Painel() {
       </div>
 
       <div className="grid grid-4">
-        <div className="card kpi"><div className="rotulo">Recebido no mês</div><div className="valor">{moeda(recebido)}</div></div>
-        <div className="card kpi"><div className="rotulo">A receber no mês</div><div className="valor">{moeda(aReceber)}</div></div>
-        <div className="card kpi"><div className="rotulo">Pago no mês</div><div className="valor">{moeda(pago)}</div></div>
-        <div className="card kpi"><div className="rotulo">A pagar no mês</div><div className="valor">{moeda(aPagar)}</div></div>
+        <div className="card kpi"><div className="kpi-icone ok"><Icone nome="carteira" tamanho={22} /></div><div className="rotulo">Recebido no mês</div><div className="valor">{moeda(recebido)}</div></div>
+        <div className="card kpi"><div className="kpi-icone"><Icone nome="receber" tamanho={22} /></div><div className="rotulo">A receber no mês</div><div className="valor">{moeda(aReceber)}</div></div>
+        <div className="card kpi"><div className="kpi-icone alerta"><Icone nome="pagar" tamanho={22} /></div><div className="rotulo">Pago no mês</div><div className="valor">{moeda(pago)}</div></div>
+        <div className="card kpi"><div className="kpi-icone erro"><Icone nome="relogio" tamanho={22} /></div><div className="rotulo">A pagar no mês</div><div className="valor">{moeda(aPagar)}</div></div>
       </div>
 
       <div className="grid grid-2">

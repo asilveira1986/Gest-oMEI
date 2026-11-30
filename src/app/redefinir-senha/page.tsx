@@ -1,3 +1,5 @@
+import { Marca } from '@/lib/Icones';
+import { TemaBotao } from '@/lib/TemaBotao';
 import { redefinirSenha } from './actions';
 import { SENHA_MIN } from '@/lib/senha';
 
@@ -9,8 +11,10 @@ export default async function RedefinirSenhaPage({
   const { erro } = await searchParams;
   return (
     <main className="centro">
+      <div className="auth-tema no-print"><TemaBotao /></div>
       <div className="card pilha">
-        <div>
+        <div className="auth-topo">
+          <Marca tamanho={44} />
           <h1>Nova senha</h1>
           <p className="muted">Escolha uma senha com pelo menos {SENHA_MIN} caracteres.</p>
         </div>

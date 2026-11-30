@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Marca } from '@/lib/Icones';
+import { TemaBotao } from '@/lib/TemaBotao';
 import { cadastrar, entrar } from './actions';
 
 export default async function LoginPage({
@@ -9,9 +11,10 @@ export default async function LoginPage({
   const { erro, msg } = await searchParams;
   return (
     <main className="centro">
+      <div className="auth-tema no-print"><TemaBotao /></div>
       <div className="card pilha">
-        <div>
-          <h1>Gestão MEI</h1>
+        <div className="auth-topo">
+          <Marca tamanho={44} />
           <p className="muted">Clientes, contas e notas fiscais em um só lugar.</p>
         </div>
         {erro && <div className="aviso">{erro}</div>}
@@ -22,7 +25,7 @@ export default async function LoginPage({
           <button formAction={entrar}>Entrar</button>
           <button formAction={cadastrar} className="secundario">Criar conta</button>
         </form>
-        <Link href="/esqueci-senha" className="muted">Esqueci minha senha</Link>
+        <div className="auth-links"><Link href="/esqueci-senha">Esqueci minha senha</Link></div>
       </div>
     </main>
   );
