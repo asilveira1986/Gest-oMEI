@@ -1,14 +1,14 @@
 import { getContext } from '@/lib/empresa';
 import { moeda } from '@/lib/format';
-import { arquivarCliente, excluirCliente, salvarCliente } from './actions';
+import { arquivarCliente, excluirCliente, excluirClienteAdmin, salvarCliente } from './actions';
 
 export default async function ClientesPage({ searchParams }: { searchParams: Promise<{ q?: string; erro?: string; msg?: string }> }) {
   const { q, erro, msg } = await searchParams;
-  const { supabase, empresa } = await getContext();
+  const { supabase, empresa, papel } = await getContext();
 
   let query = supabase
     .from('clientes')
-    .select('id, nome, tipo_pessoa, documento, email, telefone, contas_receber(valor, valor_pago, pago_em), notas:notas_fiscais(id), orcamentos(id)')
+    .select('id, nome, tipo_pessoa, documento, email, telefone, contas_receber(valor, valor_pago, pago_em), notas:notas_fiscais(id, status), orcamentos(id)')
     .eq('empresa_id', empresa.id)
     .eq('ativo', true)
     .order('nome');
@@ -66,10 +66,34 @@ export default async function ClientesPage({ searchParams }: { searchParams: Pro
                         <input type="hidden" name="id" value={c.id} />
                         <button className="secundario pequeno">Arquivar</button>
                       </form>
-                      {temHistorico ? (
+                      {temHistorico && papel === 'dono' ? (
+                        <details className="confirmar">
+                          <summary className="botao-perigo">Excluir…</summary>
+                          <form action={excluirClienteAdmin} className="confirmar-caixa" style={{ width: 340 }}>
+                            <input type="hidden" name="id" value={c.id} />
+                            <strong>Excluir {c.nome}</strong>
+                            <span className="muted">
+                              Vinculados: {c.contas_receber?.length ?? 0} conta(s), {c.notas?.length ?? 0} nota(s), {c.orcamentos?.length ?? 0} orçamento(s).
+                            </span>
+                            <label style={{ flexDirection: 'row', gap: '.5rem', alignItems: 'flex-start' }}>
+                              <input type="radio" name="vinculos" value="manter" defaultChecked style={{ width: 'auto' }} />
+                              <span>Manter o histórico (contas, notas e orçamentos ficam sem cliente)</span>
+                            </label>
+                            <label style={{ flexDirection: 'row', gap: '.5rem', alignItems: 'flex-start' }}>
+                              <input type="radio" name="vinculos" value="apagar" style={{ width: 'auto' }} />
+                              <span>
+                                Apagar também as contas e orçamentos e as notas em rascunho.
+                                {' '}<strong>Contas pagas deixam de contar no limite do MEI.</strong> Notas emitidas nunca são apagadas.
+                              </span>
+                            </label>
+                            <label>Digite EXCLUIR para confirmar<input name="confirmacao" autoComplete="off" required /></label>
+                            <button className="perigo pequeno">Excluir cliente</button>
+                          </form>
+                        </details>
+                      ) : temHistorico ? (
                         <span
                           className="tag alerta"
-                          title="Tem contas, notas ou orçamentos. Para excluir, remova antes esses registros (por exemplo, descarte o rascunho da nota)."
+                          title="Tem contas, notas ou orçamentos. Só o administrador (dono) da empresa pode excluir um cliente com histórico."
                         >
                           Com histórico
                         </span>

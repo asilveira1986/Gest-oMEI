@@ -65,6 +65,15 @@ em contas a receber (a soma bate com o total) e, se marcado, já deixa o rascunh
 A conversão é uma função do banco (`converter_orcamento`), numa única transação. O botão
 **Imprimir / salvar PDF** usa o próprio navegador (o selo de status não sai no papel).
 
+## 🗑️ Exclusão de cliente
+
+- **Sem histórico:** qualquer membro exclui (com confirmação).
+- **Com contas, notas ou orçamentos:** só o **dono** da empresa (conferido no banco, em `excluir_cliente_admin`),
+  digitando `EXCLUIR`. Escolhe entre **manter o histórico** (registros ficam sem cliente) ou **apagar também**
+  contas, orçamentos e notas em rascunho. Notas emitidas/canceladas nunca são apagadas, só desvinculadas.
+  Atenção: apagar contas pagas reduz o faturamento que conta no limite do MEI.
+- Alternativa que não perde nada: **Arquivar**.
+
 ## 🎨 Aparência
 
 Tema **claro e escuro**: botão no menu lateral (e no canto da tela de login). A escolha fica salva no navegador;

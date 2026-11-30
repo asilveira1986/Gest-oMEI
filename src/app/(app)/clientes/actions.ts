@@ -63,3 +63,35 @@ export async function excluirCliente(formData: FormData) {
   revalidatePath('/clientes');
   return volta('msg', `${cliente.nome} foi excluído.`);
 }
+
+/** Exclusão de cliente com histórico: só o dono (conferido também no banco) e com confirmação digitada. */
+export async function excluirClienteAdmin(formData: FormData) {
+  const { supabase, papel } = await getContext();
+  const id = String(formData.get('id'));
+  const volta = (k: 'erro' | 'msg', t: string): never => redirect(`/clientes?${k}=${encodeURIComponent(t)}`);
+
+  if (papel !== 'dono') return volta('erro', 'Apenas o administrador (dono) da empresa pode excluir um cliente com histórico.');
+  if (String(formData.get('confirmacao') ?? '').trim().toUpperCase() !== 'EXCLUIR') {
+    return volta('erro', 'Para excluir, digite EXCLUIR no campo de confirmação. Nada foi excluído.');
+  }
+
+  const { data, error } = await supabase.rpc('excluir_cliente_admin', {
+    p_cliente: id,
+    p_apagar_vinculos: formData.get('vinculos') === 'apagar',
+  });
+  if (error) return volta('erro', error.message);
+
+  const r = data as Record<string, number | string>;
+  const partes = [
+    Number(r.contas_apagadas) && `${r.contas_apagadas} conta(s) a receber apagada(s)`,
+    Number(r.orcamentos_apagados) && `${r.orcamentos_apagados} orçamento(s) apagado(s)`,
+    Number(r.notas_apagadas) && `${r.notas_apagadas} nota(s) em rascunho apagada(s)`,
+    Number(r.contas_mantidas) && `${r.contas_mantidas} conta(s) mantida(s) sem cliente`,
+    Number(r.notas_mantidas) && `${r.notas_mantidas} nota(s) mantida(s) sem cliente`,
+  ].filter(Boolean);
+  revalidatePath('/clientes');
+  revalidatePath('/receber');
+  revalidatePath('/notas');
+  revalidatePath('/orcamentos');
+  return volta('msg', `${r.nome} foi excluído.${partes.length ? ` ${partes.join('; ')}.` : ''}`);
+}
